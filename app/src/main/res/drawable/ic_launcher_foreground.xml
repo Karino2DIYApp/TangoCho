@@ -1,30 +1,192 @@
+<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path android:pathData="M31,63.928c0,0 6.4,-11 12.1,-13.1c7.2,-2.6 26,-1.4 26,-1.4l38.1,38.1L107,108.928l-32,-1L31,63.928z">
-        <aapt:attr name="android:fillColor">
-            <gradient
-                android:endX="85.84757"
-                android:endY="92.4963"
-                android:startX="42.9492"
-                android:startY="49.59793"
-                android:type="linear">
-                <item
-                    android:color="#44000000"
-                    android:offset="0.0" />
-                <item
-                    android:color="#00000000"
-                    android:offset="1.0" />
-            </gradient>
-        </aapt:attr>
-    </path>
+
+    <!-- 1. BACK HALF OF BINDER RING (Behind Flashcards) -->
+    <!-- Arc from Hole (33, 36) looping UP and around back to (13, 36) -->
     <path
-        android:fillColor="#FFFFFF"
-        android:fillType="nonZero"
-        android:pathData="M65.3,45.828l3.8,-6.6c0.2,-0.4 0.1,-0.9 -0.3,-1.1c-0.4,-0.2 -0.9,-0.1 -1.1,0.3l-3.9,6.7c-6.3,-2.8 -13.4,-2.8 -19.7,0l-3.9,-6.7c-0.2,-0.4 -0.7,-0.5 -1.1,-0.3C38.8,38.328 38.7,38.828 38.9,39.228l3.8,6.6C36.2,49.428 31.7,56.028 31,63.928h46C76.3,56.028 71.8,49.428 65.3,45.828zM43.4,57.328c-0.8,0 -1.5,-0.5 -1.8,-1.2c-0.3,-0.7 -0.1,-1.5 0.4,-2.1c0.5,-0.5 1.4,-0.7 2.1,-0.4c0.7,0.3 1.2,1 1.2,1.8C45.3,56.528 44.5,57.328 43.4,57.328L43.4,57.328zM64.6,57.328c-0.8,0 -1.5,-0.5 -1.8,-1.2s-0.1,-1.5 0.4,-2.1c0.5,-0.5 1.4,-0.7 2.1,-0.4c0.7,0.3 1.2,1 1.2,1.8C66.5,56.528 65.6,57.328 64.6,57.328L64.6,57.328z"
-        android:strokeWidth="1"
-        android:strokeColor="#00000000" />
+        android:pathData="M33,36 A10,13 0 0,0 13,36"
+        android:strokeColor="#0F172A"
+        android:strokeWidth="5"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M33,36 A10,13 0 0,0 13,36"
+        android:strokeColor="#64748B"
+        android:strokeWidth="3.6"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M33,36 A10,13 0 0,0 13,36"
+        android:strokeColor="#94A3B8"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round" />
+
+
+    <!-- 2. CARD 3 (BOTTOM CARD - Rotated +6°) -->
+    <group
+        android:pivotX="54"
+        android:pivotY="49"
+        android:rotation="6">
+        <!-- Shadow -->
+        <path
+            android:fillColor="#3B000000"
+            android:pathData="M29,30 H79 A5,5 0 0,1 84,35 V67 A5,5 0 0,1 79,72 H29 A5,5 0 0,1 24,67 V35 A5,5 0 0,1 29,30 Z" />
+        <!-- Surface -->
+        <path
+            android:fillColor="#94A3B8"
+            android:pathData="M29,28 H79 A5,5 0 0,1 84,33 V65 A5,5 0 0,1 79,70 H29 A5,5 0 0,1 24,65 V33 A5,5 0 0,1 29,28 Z" />
+        <!-- Hole -->
+        <path
+            android:fillColor="#475569"
+            android:pathData="M33,32.5 A3.5,3.5 0 1,0 33,39.5 A3.5,3.5 0 1,0 33,32.5 Z" />
+    </group>
+
+
+    <!-- 3. CARD 2 (MIDDLE CARD - Rotated -4°) -->
+    <group
+        android:pivotX="54"
+        android:pivotY="49"
+        android:rotation="-4">
+        <!-- Shadow -->
+        <path
+            android:fillColor="#30000000"
+            android:pathData="M29,29.5 H79 A5,5 0 0,1 84,34.5 V66.5 A5,5 0 0,1 79,71.5 H29 A5,5 0 0,1 24,66.5 V34.5 A5,5 0 0,1 29,29.5 Z" />
+        <!-- Surface -->
+        <path
+            android:fillColor="#E2E8F0"
+            android:pathData="M29,28 H79 A5,5 0 0,1 84,33 V65 A5,5 0 0,1 79,70 H29 A5,5 0 0,1 24,65 V33 A5,5 0 0,1 29,28 Z" />
+        <!-- Hole -->
+        <path
+            android:fillColor="#334155"
+            android:pathData="M33,32.5 A3.5,3.5 0 1,0 33,39.5 A3.5,3.5 0 1,0 33,32.5 Z" />
+    </group>
+
+
+    <!-- 4. CARD 1 (TOP CARD - Straight 0°) -->
+    <group
+        android:pivotX="54"
+        android:pivotY="49"
+        android:rotation="0">
+        <!-- Drop Shadow -->
+        <path
+            android:fillColor="#40000000"
+            android:pathData="M29,30 H79 A5,5 0 0,1 84,35 V67 A5,5 0 0,1 79,72 H29 A5,5 0 0,1 24,67 V35 A5,5 0 0,1 29,30 Z" />
+
+        <!-- Clean White Card Surface -->
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M29,28 H79 A5,5 0 0,1 84,33 V65 A5,5 0 0,1 79,70 H29 A5,5 0 0,1 24,65 V33 A5,5 0 0,1 29,28 Z" />
+
+        <!-- Card Subtle Outline Border -->
+        <path
+            android:pathData="M29,28 H79 A5,5 0 0,1 84,33 V65 A5,5 0 0,1 79,70 H29 A5,5 0 0,1 24,65 V33 A5,5 0 0,1 29,28 Z"
+            android:strokeColor="#E2E8F0"
+            android:strokeWidth="0.8" />
+
+        <!-- Top Accent Header Stripe (Vibrant Blue) -->
+        <path
+            android:fillColor="#2563EB"
+            android:pathData="M29,28 H79 A5,5 0 0,1 84,33 V34.5 H24 V33 A5,5 0 0,1 29,28 Z" />
+
+        <!-- Punched Hole (Background showing through) -->
+        <path
+            android:fillColor="#0F172A"
+            android:pathData="M33,32.5 A3.5,3.5 0 1,0 33,39.5 A3.5,3.5 0 1,0 33,32.5 Z" />
+
+        <!-- Metallic Grommet Ring Around Hole -->
+        <path
+            android:pathData="M33,32.5 A3.5,3.5 0 1,0 33,39.5 A3.5,3.5 0 1,0 33,32.5 Z"
+            android:strokeColor="#94A3B8"
+            android:strokeWidth="1.2" />
+
+        <!-- Stylized Character 「あ」 on Left Side of Flashcard -->
+        <!-- Horizontal Top Stroke -->
+        <path
+            android:pathData="M39,45.5 C43,44.8 47,44.8 50,45.2"
+            android:strokeColor="#1E3A8A"
+            android:strokeLineCap="round"
+            android:strokeWidth="2.4" />
+        <!-- Vertical Curved Stem -->
+        <path
+            android:pathData="M45,41 C45,46 44.5,52 42.5,59.5"
+            android:strokeColor="#1E3A8A"
+            android:strokeLineCap="round"
+            android:strokeWidth="2.4" />
+        <!-- Main Hiragana Loop -->
+        <path
+            android:pathData="M48,46 C43,48.5 39.5,52.5 39.5,56.5 C39.5,60.5 43.5,61.5 47.5,59.5 C51.5,57.5 53.5,53 51,49.5 C48.5,46.8 44.5,47.5 42,51"
+            android:strokeColor="#1E3A8A"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:strokeWidth="2.4" />
+
+        <!-- Right Side Flashcard Elements -->
+        <!-- Vocabulary Category Pill Badge -->
+        <path
+            android:fillColor="#DBEAFE"
+            android:pathData="M57,41 H73 A3,3 0 0,1 76,44 V44 A3,3 0 0,1 73,47 H57 A3,3 0 0,1 54,44 V44 A3,3 0 0,1 57,41 Z" />
+        <!-- Pill Badge Star Dot -->
+        <path
+            android:fillColor="#2563EB"
+            android:pathData="M58.5,42.5 A1.5,1.5 0 1,0 58.5,45.5 A1.5,1.5 0 1,0 58.5,42.5 Z" />
+        <!-- Pill Badge Accent Line -->
+        <path
+            android:pathData="M62,44 H72"
+            android:strokeColor="#2563EB"
+            android:strokeLineCap="round"
+            android:strokeWidth="1.2" />
+
+        <!-- Flashcard Ruled Notebook Lines -->
+        <path
+            android:pathData="M55,52 H76"
+            android:strokeColor="#3B82F6"
+            android:strokeLineCap="round"
+            android:strokeWidth="1.8" />
+        <path
+            android:pathData="M55,58 H72"
+            android:strokeColor="#93C5FD"
+            android:strokeLineCap="round"
+            android:strokeWidth="1.5" />
+        <path
+            android:pathData="M55,64 H65"
+            android:strokeColor="#CBD5E1"
+            android:strokeLineCap="round"
+            android:strokeWidth="1.5" />
+    </group>
+
+
+    <!-- 5. FRONT HALF OF BINDER RING (Over Flashcards) -->
+    <!-- Arc from (13, 36) looping DOWN over card face to Hole (33, 36) -->
+    <!-- Drop Shadow of Ring onto Top Card -->
+    <path
+        android:pathData="M13,36 A10,13 0 0,0 33,36"
+        android:strokeColor="#30000000"
+        android:strokeLineCap="round"
+        android:strokeWidth="5" />
+    <!-- Outer Metal Edge -->
+    <path
+        android:pathData="M13,36 A10,13 0 0,0 33,36"
+        android:strokeColor="#475569"
+        android:strokeLineCap="round"
+        android:strokeWidth="4" />
+    <!-- Metallic Silver Body -->
+    <path
+        android:pathData="M13,36 A10,13 0 0,0 33,36"
+        android:strokeColor="#CBD5E1"
+        android:strokeLineCap="round"
+        android:strokeWidth="3.2" />
+    <!-- Specular Highlight Line -->
+    <path
+        android:pathData="M13,36 A10,13 0 0,0 33,36"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="1.4" />
+    <!-- Ring Clasp Joint Notch -->
+    <path
+        android:pathData="M15.2,43.5 L16.8,45"
+        android:strokeColor="#64748B"
+        android:strokeWidth="1" />
+
 </vector>

@@ -1,4 +1,4 @@
-# Walkthrough - Architecture Refactoring & SM-2 Spaced Repetition
+# Walkthrough - Architecture Refactoring, SM-2 Spaced Repetition & App Icon
 
 ## Changes Made
 
@@ -13,6 +13,13 @@
   - `activity_study_card.xml` for study sessions.
   - `activity_edit_card.xml`, `item_card_editor.xml`, and `dialog_edit_card.xml` for card editing and management.
 
+### Adaptive App Icon (Ring-Bound Flashcard Notebook)
+- **Background Layer (`ic_launcher_background.xml`)**: Designed a modern vector background featuring a linear gradient transitioning from Deep Indigo (`#0F172A`) to Vibrant Blue (`#3B82F6`), layered with a radial light glow center and subtle geometric grid lines creating a notebook grid pattern.
+- **Foreground Layer (`ic_launcher_foreground.xml`)**: Created an adaptive vector foreground depicting a 3D ring-bound flashcard notebook motif:
+  - **Stacked Flashcards**: Three layered cards with realistic rotation offsets (Bottom card at +6°, Middle card at -4°, Top card straight at 0°) and soft drop shadows for depth.
+  - **Top Card Detail**: Clean white surface with a vibrant blue header accent stripe (`#2563EB`), punched hole with a metallic grommet ring (`#94A3B8`), stylized Hiragana character 「あ」 (`#1E3A8A`), vocabulary category pill badge, and ruled blue notebook lines (`#3B82F6` / `#93C5FD` / `#CBD5E1`).
+  - **3D Binder Ring Structure**: Dual-pass binder ring rendering with back half arc behind the cards and front metallic silver ring with specular highlights and drop shadow overlaying the top card for authentic ring-bound depth.
+
 ### Core Algorithms & Data Models
 - **`CardProgress` (`CardProgress.kt`)**: Added data model tracking repetitions (`reps`), interval in days (`interval`), easiness factor (`easeFactor`, default 2.5), and due date timestamp (`dueDate`). Includes serialization and line parsing logic.
 - **`Sm2Algorithm` (`Sm2Algorithm.kt`)**: Implemented the SuperMemo 2 (SM-2) spaced repetition scheduling algorithm. Computes updated easiness factor, repetition count, interval length, and next due date based on user review rating (0 to 5 quality scale).
@@ -26,7 +33,9 @@
 ## What Was Tested
 - Executed unit tests (`Sm2AlgorithmTest` and `ProgressManagerTest`) to verify correctness of the SM-2 calculations and `_progress.txt` persistence handling.
 - Built and tested the app using gradle (`:app:assembleDebug` and `:app:testDebugUnitTest`) to ensure clean compilation and successful test execution across `DeckListActivity`, `StudyCardActivity`, and `EditCardActivity`.
+- Verified vector drawables (`ic_launcher_background.xml` & `ic_launcher_foreground.xml`) compile without XML errors and correctly define adaptive icon background/foreground layers.
 
 ## Validation Results
 - All unit tests pass successfully.
 - Gradle build succeeds without issues.
+- Adaptive launcher icons validate with proper viewport sizing (108dp x 108dp), gradient elements, vector paths, and layer separation.
