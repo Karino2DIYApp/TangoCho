@@ -140,6 +140,7 @@ class StudyCardActivity : AppCompatActivity() {
                 dueCardIndices.add(i)
             }
         }
+        dueCardIndices.shuffle()
 
         if (currentSessionIndex >= dueCardIndices.size) {
             currentSessionIndex = maxOf(0, dueCardIndices.size - 1)
@@ -168,7 +169,7 @@ class StudyCardActivity : AppCompatActivity() {
         if (currentSessionIndex >= dueCardIndices.size) {
             if (againCardIndices.isNotEmpty()) {
                 dueCardIndices.clear()
-                dueCardIndices.addAll(againCardIndices)
+                dueCardIndices.addAll(againCardIndices.shuffled())
                 againCardIndices.clear()
                 currentSessionIndex = 0
             } else {
@@ -184,7 +185,7 @@ class StudyCardActivity : AppCompatActivity() {
         if (currentSessionIndex >= dueCardIndices.size && dueCardIndices.isNotEmpty()) {
             if (againCardIndices.isNotEmpty()) {
                 dueCardIndices.clear()
-                dueCardIndices.addAll(againCardIndices)
+                dueCardIndices.addAll(againCardIndices.shuffled())
                 againCardIndices.clear()
                 currentSessionIndex = 0
             } else {
