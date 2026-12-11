@@ -18,6 +18,16 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.documentfile.provider.DocumentFile
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+data class DeckItem(
+    val file: DocumentFile,
+    val totalCards: Int,
+    val dueCards: Int
+)
 
 class DeckListActivity : AppCompatActivity() {
 
@@ -31,7 +41,7 @@ class DeckListActivity : AppCompatActivity() {
     // Folder and Deck state
     private var currentFolderUri: Uri? = null
     private var currentFolderFile: DocumentFile? = null
-    private val deckFiles = mutableListOf<DocumentFile>()
+    private val deckItems = mutableListOf<DeckItem>()
     private lateinit var deckAdapter: DeckAdapter
 
     private val openDocumentTreeLauncher = registerForActivityResult(
@@ -61,7 +71,7 @@ class DeckListActivity : AppCompatActivity() {
 
         deckAdapter = DeckAdapter(
             context = this,
-            files = deckFiles,
+            items = deckItems,
             onDeckClick = { file -> openStudyCardActivity(currentFolderUri!!, file.uri) },
             onEditClick = { file -> openEditCardActivity(currentFolderUri!!, file.uri) },
             onDeleteClick = { fileToDelete -> confirmAndDeleteDeck(fileToDelete) }
@@ -124,24 +134,48 @@ class DeckListActivity : AppCompatActivity() {
         } else {
             tvFolderPath.text = "No folder selected"
             btnCreateDeck.isEnabled = false
-            deckFiles.clear()
+            deckItems.clear()
             deckAdapter.notifyDataSetChanged()
             updateEmptyState()
         }
     }
 
     private fun refreshDeckList() {
-        deckFiles.clear()
         val folder = currentFolderFile
-        if (folder != null && folder.exists()) {
+        if (folder == null || !folder.exists()) {
+            deckItems.clear()
+            deckAdapter.notifyDataSetChanged()
+            updateEmptyState()
+            return
+        }
+
+        lifecycleScope.launch(Dispatchers.IO) {
             val files = folder.listFiles()
             val filtered = files.filter { file ->
                 file.isFile && DeckFileManager.isDeckFile(file.name, file.type)
             }.sortedBy { it.name?.lowercase() ?: "" }
-            deckFiles.addAll(filtered)
+
+            val items = filtered.map { file ->
+                val cards = try {
+                    contentResolver.openInputStream(file.uri)?.use { inputStream ->
+                        CardParser.parseCards(inputStream)
+                    } ?: emptyList()
+                } catch (e: Exception) {
+                    emptyList()
+                }
+                val totalCards = cards.size
+                val progressList = ProgressManager.loadProgress(contentResolver, folder, file, totalCards)
+                val dueCards = progressList.count { it.dueDate <= System.currentTimeMillis() }
+                DeckItem(file, totalCards, dueCards)
+            }
+
+            withContext(Dispatchers.Main) {
+                deckItems.clear()
+                deckItems.addAll(items)
+                deckAdapter.notifyDataSetChanged()
+                updateEmptyState()
+            }
         }
-        deckAdapter.notifyDataSetChanged()
-        updateEmptyState()
     }
 
     private fun updateEmptyState() {
@@ -149,7 +183,7 @@ class DeckListActivity : AppCompatActivity() {
             tvEmptyState.visibility = View.VISIBLE
             tvEmptyState.text = "No folder selected.\nClick 'Select Folder' to choose a deck directory."
             listViewDecks.visibility = View.GONE
-        } else if (deckFiles.isEmpty()) {
+        } else if (deckItems.isEmpty()) {
             tvEmptyState.visibility = View.VISIBLE
             tvEmptyState.text = "No deck files (.txt) found in selected folder.\nClick 'Create Deck' to add a new deck file."
             listViewDecks.visibility = View.GONE
@@ -248,35 +282,37 @@ class DeckListActivity : AppCompatActivity() {
 
     class DeckAdapter(
         private val context: Context,
-        private val files: List<DocumentFile>,
+        private val items: List<DeckItem>,
         private val onDeckClick: (DocumentFile) -> Unit,
         private val onEditClick: (DocumentFile) -> Unit,
         private val onDeleteClick: (DocumentFile) -> Unit
     ) : BaseAdapter() {
 
-        override fun getCount(): Int = files.size
-        override fun getItem(position: Int): Any = files[position]
+        override fun getCount(): Int = items.size
+        override fun getItem(position: Int): Any = items[position]
         override fun getItemId(position: Int): Long = position.toLong()
 
         override fun getView(position: Int, convertView: View?, parent: ViewGroup?): View {
             val view = convertView ?: LayoutInflater.from(context)
                 .inflate(R.layout.item_deck_file, parent, false)
-            val file = files[position]
+            val item = items[position]
 
             val tvDeckName = view.findViewById<TextView>(R.id.tv_deck_name)
+            val tvDeckStats = view.findViewById<TextView>(R.id.tv_deck_stats)
             val btnEditDeck = view.findViewById<Button>(R.id.btn_edit_deck)
             val btnDeleteDeck = view.findViewById<Button>(R.id.btn_delete_deck)
 
-            tvDeckName.text = file.name ?: "Unnamed File"
+            tvDeckName.text = item.file.name ?: "Unnamed File"
+            tvDeckStats.text = "(${item.dueCards}/${item.totalCards})"
 
             view.setOnClickListener {
-                onDeckClick(file)
+                onDeckClick(item.file)
             }
             btnEditDeck.setOnClickListener {
-                onEditClick(file)
+                onEditClick(item.file)
             }
             btnDeleteDeck.setOnClickListener {
-                onDeleteClick(file)
+                onDeleteClick(item.file)
             }
 
             return view

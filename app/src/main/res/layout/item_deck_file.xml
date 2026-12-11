@@ -25,6 +25,13 @@
         android:ellipsize="end"
         android:maxLines="1" />
 
+    <TextView
+        android:id="@+id/tv_deck_stats"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textSize="14sp"
+        android:layout_marginEnd="8dp" />
+
     <Button
         android:id="@+id/btn_edit_deck"
         style="?android:attr/buttonBarButtonStyle"
