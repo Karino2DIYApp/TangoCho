@@ -37,12 +37,12 @@ object ProgressManager {
 
     fun loadProgress(
         contentResolver: ContentResolver,
+        parentDir: DocumentFile,
         deckFile: DocumentFile,
         cardCount: Int
     ): List<CardProgress> {
-        val parent = deckFile.parentFile ?: return generateDefaultProgress(cardCount)
         val progressFileName = getProgressFileName(deckFile.name ?: "deck.txt")
-        val progressFile = parent.findFile(progressFileName)
+        val progressFile = parentDir.findFile(progressFileName)
 
         val loaded = if (progressFile != null && progressFile.exists()) {
             try {

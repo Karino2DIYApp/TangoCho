@@ -63,7 +63,7 @@ class DeckListActivity : AppCompatActivity() {
             context = this,
             files = deckFiles,
             onDeckClick = { file -> openStudyCardActivity(currentFolderUri!!, file.uri) },
-            onEditClick = { file -> openEditCardActivity(file.uri) },
+            onEditClick = { file -> openEditCardActivity(currentFolderUri!!, file.uri) },
             onDeleteClick = { fileToDelete -> confirmAndDeleteDeck(fileToDelete) }
         )
         listViewDecks.adapter = deckAdapter
@@ -167,8 +167,9 @@ class DeckListActivity : AppCompatActivity() {
         startActivity(intent)
     }
 
-    private fun openEditCardActivity(uri: Uri) {
+    private fun openEditCardActivity(deckListDir: Uri, uri: Uri) {
         val intent = Intent(this, EditCardActivity::class.java).apply {
+            putExtra(EditCardActivity.EXTRA_DECK_DIR_URI, deckListDir.toString())
             putExtra(EditCardActivity.EXTRA_DECK_URI, uri.toString())
         }
         startActivity(intent)

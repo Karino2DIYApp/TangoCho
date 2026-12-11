@@ -15,6 +15,7 @@ import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.documentfile.provider.DocumentFile
+import androidx.core.net.toUri
 
 class EditCardActivity : AppCompatActivity() {
 
@@ -25,7 +26,9 @@ class EditCardActivity : AppCompatActivity() {
     private lateinit var tvEditorEmptyState: TextView
 
     private var deckFile: DocumentFile? = null
+    private var deckListDir: DocumentFile? = null
     private val editingCards = mutableListOf<Flashcard>()
+    private val editingProgress = mutableListOf<CardProgress>()
     private lateinit var cardAdapter: CardAdapter
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -33,6 +36,7 @@ class EditCardActivity : AppCompatActivity() {
         setContentView(R.layout.activity_edit_card)
 
         val uriString = intent.getStringExtra(EXTRA_DECK_URI)
+        val deckDirUriString = intent.getStringExtra(EXTRA_DECK_DIR_URI)
         if (uriString == null) {
             Toast.makeText(this, "No deck URI provided", Toast.LENGTH_SHORT).show()
             finish()
@@ -45,6 +49,12 @@ class EditCardActivity : AppCompatActivity() {
             Toast.makeText(this, "Deck file not found", Toast.LENGTH_SHORT).show()
             finish()
             return
+        }
+
+        deckListDir = if (deckDirUriString != null) {
+            DocumentFile.fromTreeUri(this, deckDirUriString.toUri())
+        } else {
+            deckFile?.parentFile
         }
 
         btnEditorBack = findViewById(R.id.btn_editor_back)
@@ -89,6 +99,16 @@ class EditCardActivity : AppCompatActivity() {
 
         editingCards.clear()
         editingCards.addAll(cards)
+
+        val dir = deckListDir
+        val progress = if (dir != null) {
+            ProgressManager.loadProgress(contentResolver, dir, file, cards.size)
+        } else {
+            List(cards.size) { CardProgress.DEFAULT }
+        }
+        editingProgress.clear()
+        editingProgress.addAll(progress)
+
         cardAdapter.notifyDataSetChanged()
         updateEditorEmptyState()
     }
@@ -105,7 +125,8 @@ class EditCardActivity : AppCompatActivity() {
 
     private fun saveEditingDeckToFile(): Boolean {
         val file = deckFile ?: return false
-        return try {
+        val dir = deckListDir
+        val success = try {
             contentResolver.openOutputStream(file.uri, "wt")?.use { outputStream ->
                 CardSerializer.serializeToOutputStream(editingCards, outputStream)
             }
@@ -115,6 +136,10 @@ class EditCardActivity : AppCompatActivity() {
             Toast.makeText(this, "Failed to save deck file: ${e.message}", Toast.LENGTH_SHORT).show()
             false
         }
+        if (success && dir != null) {
+            ProgressManager.saveProgress(contentResolver, dir, file, editingProgress)
+        }
+        return success
     }
 
     private fun promptAddCardDialog() {
@@ -130,6 +155,7 @@ class EditCardActivity : AppCompatActivity() {
                 val back = etBack.text.toString().trim()
                 if (front.isNotEmpty() || back.isNotEmpty()) {
                     editingCards.add(Flashcard(front, back))
+                    editingProgress.add(CardProgress.DEFAULT)
                     cardAdapter.notifyDataSetChanged()
                     updateEditorEmptyState()
                     saveEditingDeckToFile()
@@ -175,6 +201,9 @@ class EditCardActivity : AppCompatActivity() {
             .setMessage("Are you sure you want to delete '$cardText'?")
             .setPositiveButton("Delete") { _, _ ->
                 editingCards.removeAt(position)
+                if (position in editingProgress.indices) {
+                    editingProgress.removeAt(position)
+                }
                 cardAdapter.notifyDataSetChanged()
                 updateEditorEmptyState()
                 saveEditingDeckToFile()
@@ -185,6 +214,7 @@ class EditCardActivity : AppCompatActivity() {
 
     companion object {
         const val EXTRA_DECK_URI = "extra_deck_uri"
+        const val EXTRA_DECK_DIR_URI = "extra_deck_dir_uri"
     }
 
     class CardAdapter(

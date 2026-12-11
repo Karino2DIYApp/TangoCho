@@ -33,11 +33,10 @@ class StudyCardActivity : AppCompatActivity() {
     private lateinit var deckListDir: DocumentFile
     private val currentDeckCards = mutableListOf<Flashcard>()
     private val currentDeckProgress = mutableListOf<CardProgress>()
-    private var currentCardIndex: Int = 0
+    private val dueCardIndices = mutableListOf<Int>()
+    private val againCardIndices = mutableSetOf<Int>()
+    private var currentSessionIndex: Int = 0
     private var isShowingAnswer: Boolean = false
-
-
-
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -93,7 +92,7 @@ class StudyCardActivity : AppCompatActivity() {
         }
 
         cvFlashcard.setOnClickListener {
-            if (currentDeckCards.isNotEmpty()) {
+            if (dueCardIndices.isNotEmpty() && currentSessionIndex in dueCardIndices.indices) {
                 isShowingAnswer = !isShowingAnswer
                 updateStudyCardContent()
             }
@@ -124,7 +123,7 @@ class StudyCardActivity : AppCompatActivity() {
             emptyList()
         }
 
-        val progress = ProgressManager.loadProgress(contentResolver, deckFile, cards.size)
+        val progress = ProgressManager.loadProgress(contentResolver, deckListDir, deckFile, cards.size)
 
         currentDeckCards.clear()
         currentDeckCards.addAll(cards)
@@ -132,34 +131,76 @@ class StudyCardActivity : AppCompatActivity() {
         currentDeckProgress.clear()
         currentDeckProgress.addAll(progress)
 
-        if (currentCardIndex >= currentDeckCards.size) {
-            currentCardIndex = maxOf(0, currentDeckCards.size - 1)
+        dueCardIndices.clear()
+        againCardIndices.clear()
+        val currentTime = System.currentTimeMillis()
+        for (i in currentDeckCards.indices) {
+            val prog = if (i < currentDeckProgress.size) currentDeckProgress[i] else CardProgress.DEFAULT
+            if (prog.dueDate <= currentTime) {
+                dueCardIndices.add(i)
+            }
+        }
+
+        if (currentSessionIndex >= dueCardIndices.size) {
+            currentSessionIndex = maxOf(0, dueCardIndices.size - 1)
         }
         isShowingAnswer = false
     }
 
     private fun rateCard(quality: Int) {
-        if (currentCardIndex !in currentDeckCards.indices || currentCardIndex !in currentDeckProgress.indices) return
+        if (currentSessionIndex !in dueCardIndices.indices) return
 
-        val currentProg = currentDeckProgress[currentCardIndex]
+        val cardIndex = dueCardIndices[currentSessionIndex]
+        if (cardIndex !in currentDeckCards.indices || cardIndex !in currentDeckProgress.indices) return
+
+        if (quality < 3) {
+            againCardIndices.add(cardIndex)
+        }
+
+        val currentProg = currentDeckProgress[cardIndex]
         val newProg = Sm2Algorithm.calculate(currentProg, quality)
-        currentDeckProgress[currentCardIndex] = newProg
+        currentDeckProgress[cardIndex] = newProg
 
         ProgressManager.saveProgress(contentResolver, deckListDir, deckFile, currentDeckProgress)
 
         isShowingAnswer = false
-        if (currentCardIndex < currentDeckCards.size - 1) {
-            currentCardIndex++
-            updateStudyUI()
-        } else {
-            Toast.makeText(this, "Deck study completed!", Toast.LENGTH_SHORT).show()
-            currentCardIndex = 0
-            updateStudyUI()
+        currentSessionIndex++
+        if (currentSessionIndex >= dueCardIndices.size) {
+            if (againCardIndices.isNotEmpty()) {
+                dueCardIndices.clear()
+                dueCardIndices.addAll(againCardIndices)
+                againCardIndices.clear()
+                currentSessionIndex = 0
+            } else {
+                Toast.makeText(this, "Deck study completed!", Toast.LENGTH_SHORT).show()
+                dueCardIndices.clear()
+                currentSessionIndex = 0
+            }
         }
+        updateStudyUI()
     }
 
     private fun updateStudyUI() {
+        if (currentSessionIndex >= dueCardIndices.size && dueCardIndices.isNotEmpty()) {
+            if (againCardIndices.isNotEmpty()) {
+                dueCardIndices.clear()
+                dueCardIndices.addAll(againCardIndices)
+                againCardIndices.clear()
+                currentSessionIndex = 0
+            } else {
+                dueCardIndices.clear()
+                currentSessionIndex = 0
+            }
+        }
+
         if (currentDeckCards.isEmpty()) {
+            tvStudyEmptyState.text = "This deck is empty.\nNo cards found to study."
+            tvStudyEmptyState.visibility = View.VISIBLE
+            cvFlashcard.visibility = View.GONE
+            tvCardProgress.visibility = View.GONE
+            layoutStudyRatings.visibility = View.GONE
+        } else if (dueCardIndices.isEmpty()) {
+            tvStudyEmptyState.text = "No cards due for review right now!"
             tvStudyEmptyState.visibility = View.VISIBLE
             cvFlashcard.visibility = View.GONE
             tvCardProgress.visibility = View.GONE
@@ -169,11 +210,11 @@ class StudyCardActivity : AppCompatActivity() {
             cvFlashcard.visibility = View.VISIBLE
             tvCardProgress.visibility = View.VISIBLE
 
-            if (currentCardIndex !in currentDeckCards.indices) {
-                currentCardIndex = maxOf(0, currentDeckCards.size - 1)
+            if (currentSessionIndex !in dueCardIndices.indices) {
+                currentSessionIndex = maxOf(0, dueCardIndices.size - 1)
             }
 
-            tvCardProgress.text = "Card ${currentCardIndex + 1} of ${currentDeckCards.size}"
+            tvCardProgress.text = "Card ${currentSessionIndex + 1} of ${dueCardIndices.size}"
             updateStudyCardContent()
 
             layoutStudyRatings.visibility = View.VISIBLE
@@ -181,8 +222,10 @@ class StudyCardActivity : AppCompatActivity() {
     }
 
     private fun updateStudyCardContent() {
-        if (currentDeckCards.isEmpty() || currentCardIndex !in currentDeckCards.indices) return
-        val card = currentDeckCards[currentCardIndex]
+        if (dueCardIndices.isEmpty() || currentSessionIndex !in dueCardIndices.indices) return
+        val cardIndex = dueCardIndices[currentSessionIndex]
+        if (cardIndex !in currentDeckCards.indices) return
+        val card = currentDeckCards[cardIndex]
         if (isShowingAnswer) {
             tvCardLabel.text = "ANSWER"
             tvCardText.text = if (card.back.isNotEmpty()) card.back else "(No answer provided)"
