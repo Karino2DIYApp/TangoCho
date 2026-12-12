@@ -16,8 +16,8 @@ class ProgressManagerTest {
     @Test
     fun testSerializeAndParse() {
         val list = listOf(
-            CardProgress(0, 0, 2.5, 12345L),
-            CardProgress(1, 6, 2.46, 67890L)
+            CardProgress(0, 0L, 2.5, 12345L),
+            CardProgress(1, 6L, 2.46, 67890L)
         )
         val serialized = ProgressManager.serializeProgress(list)
         assertEquals("0 0 2.5 12345\n1 6 2.46 67890", serialized)
@@ -36,7 +36,7 @@ class ProgressManagerTest {
         val valid = CardProgress.parse("0 1 2.5 1000")
         assertNotNull(valid)
         assertEquals(0, valid?.reps)
-        assertEquals(1, valid?.interval)
+        assertEquals(1L, valid?.interval)
         assertEquals(2.5, valid?.easeFactor ?: 0.0, 0.001)
         assertEquals(1000L, valid?.dueDate)
     }

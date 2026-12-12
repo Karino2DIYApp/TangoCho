@@ -11,18 +11,21 @@ object Sm2Algorithm {
         val newEf = maxOf(1.3, progress.easeFactor + efDelta)
 
         val (newReps, newInterval) = if (q < 3) {
-            0 to 1
+            0 to (30L * 60L * 1000L)
         } else {
             val reps = progress.reps
-            val interval = when (reps) {
-                0 -> 1
-                1 -> 6
-                else -> Math.round(progress.interval * newEf).toInt()
+            when (reps) {
+                0 -> 1 to (30L * 60L * 1000L)
+                1 -> 2 to (2L * 60L * 60L * 1000L)
+                2 -> 3 to (2L * 24L * 60L * 60L * 1000L)
+                else -> {
+                    val nextInterval = maxOf(24L * 60L * 60L * 1000L, Math.round(progress.interval * newEf))
+                    (reps + 1) to nextInterval
+                }
             }
-            (reps + 1) to maxOf(1, interval)
         }
 
-        val dueDate = currentTimeMillis + newInterval * 24L * 60L * 60L * 1000L
+        val dueDate = currentTimeMillis + newInterval
         return CardProgress(newReps, newInterval, newEf, dueDate)
     }
 }

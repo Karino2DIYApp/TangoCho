@@ -25,9 +25,23 @@
 
 ### Core Algorithms & Data Models
 - **`CardProgress` (`CardProgress.kt`)**: Added data model tracking repetitions (`reps`), interval in days (`interval`), easiness factor (`easeFactor`, default 2.5), and due date timestamp (`dueDate`). Includes serialization and line parsing logic.
-- **`Sm2Algorithm` (`Sm2Algorithm.kt`)**: Implemented the SuperMemo 2 (SM-2) spaced repetition scheduling algorithm. Computes updated easiness factor, repetition count, interval length, and next due date based on user review rating (0 to 5 quality scale).
+- **`Sm2Algorithm` (`Sm2Algorithm.kt`)**: Implemented the SuperMemo 2 (SM-2) spaced repetition scheduling algorithm with robust Learning Phase steps and interval type handling:
+  - **Learning Phase Steps**:
+    - **Step 0 (`reps = 0`)**: Initial successful review (`quality >= 3`) schedules the next review in **30 minutes** (`30L * 60L * 1000L`).
+    - **Step 1 (`reps = 1`)**: Second successful review schedules the next review in **2 hours** (`2L * 60L * 60L * 1000L`).
+    - **Step 2 (`reps = 2`)**: Third successful review schedules the next review in **2 days** (`2L * 24L * 60L * 60L * 1000L`).
+  - **Mature Phase & Exponential Intervals (`reps >= 3`)**: Subsequent reviews scale exponentially by multiplying the previous interval by the updated easiness factor (`newEf`), with a minimum bound of 1 day (`24L * 60L * 60L * 1000L`).
+  - **"Again" Rating Reset (`quality < 3`)**: Any review rated "Again" resets repetition count to `0` and interval back to **30 minutes**, while decreasing the easiness factor (`efDelta` reduction with a minimum easiness floor of `1.3`).
+  - **Interval Type & Precision**: All interval values are stored and calculated in milliseconds (`Long`), ensuring precise scheduling across both short-term learning steps and long-term mature intervals.
 - **`ProgressManager` (`ProgressManager.kt`)**: Implemented management for `_progress.txt` persistence files alongside deck files (e.g., `deck.txt` -> `deck_progress.txt`). Handles loading, saving, serialization, parsing, and padding/trimming progress lists to match the current card count.
   - **SAF `parentFile` Nullability Fix**: Fixed `ProgressManager.loadProgress` by accepting `parentDir: DocumentFile` explicitly rather than relying on `deckFile.parentFile`, which can be null in certain Storage Access Framework (SAF) URI provider implementations.
+
+### Documentation (`README.md`)
+- **`README.md` (`README.md`)**: Created to document the field structure and definitions used in `_progress.txt` files for tracking flashcard learning progress:
+  - `reps`: 学習回数（レペティション / ラーニングフェーズのステップ段階）
+  - `interval`: 間隔（ミリ秒単位）
+  - `easeFactor`: 容易度ファクター (Easiness Factor, EF)
+  - `dueDate`: 次回復習期日のタイムスタンプ（エポックミリ秒）
 
 ### Automated Tests
 - **`Sm2AlgorithmTest` (`Sm2AlgorithmTest.kt`)**: Comprehensive unit tests covering initial review ratings, subsequent review intervals, "Again" rating resets, and easiness factor minimum bounds (>= 1.3).
