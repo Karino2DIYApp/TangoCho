@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
+import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import android.widget.BaseAdapter
@@ -19,7 +20,6 @@ import androidx.core.net.toUri
 
 class EditCardActivity : AppCompatActivity() {
 
-    private lateinit var btnEditorBack: Button
     private lateinit var tvEditorDeckTitle: TextView
     private lateinit var btnEditorAddCard: Button
     private lateinit var listViewCards: ListView
@@ -34,6 +34,8 @@ class EditCardActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_edit_card)
+
+        supportActionBar?.setDisplayHomeAsUpEnabled(true)
 
         val uriString = intent.getStringExtra(EXTRA_DECK_URI)
         val deckDirUriString = intent.getStringExtra(EXTRA_DECK_DIR_URI)
@@ -57,7 +59,6 @@ class EditCardActivity : AppCompatActivity() {
             deckFile?.parentFile
         }
 
-        btnEditorBack = findViewById(R.id.btn_editor_back)
         tvEditorDeckTitle = findViewById(R.id.tv_editor_deck_title)
         btnEditorAddCard = findViewById(R.id.btn_editor_add_card)
         listViewCards = findViewById(R.id.listViewCards)
@@ -71,10 +72,6 @@ class EditCardActivity : AppCompatActivity() {
         )
         listViewCards.adapter = cardAdapter
 
-        btnEditorBack.setOnClickListener {
-            finish()
-        }
-
         btnEditorAddCard.setOnClickListener {
             promptAddCardDialog()
         }
@@ -83,6 +80,16 @@ class EditCardActivity : AppCompatActivity() {
         tvEditorDeckTitle.text = deckName
 
         loadDeckCards()
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        return when (item.itemId) {
+            android.R.id.home -> {
+                finish()
+                true
+            }
+            else -> super.onOptionsItemSelected(item)
+        }
     }
 
     private fun loadDeckCards() {

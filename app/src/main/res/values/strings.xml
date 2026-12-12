@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">TangoCho</string>
+    <string name="action_edit_deck">Edit Deck</string>
 </resources>

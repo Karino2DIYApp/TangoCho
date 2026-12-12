@@ -2,6 +2,8 @@ package io.github.karino2.tangocho
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.Menu
+import android.view.MenuItem
 import android.view.View
 import android.widget.Button
 import android.widget.TextView
@@ -14,8 +16,6 @@ import androidx.core.net.toUri
 class StudyCardActivity : AppCompatActivity() {
 
     // Study Mode Views
-    private lateinit var btnBackToDecks: Button
-    private lateinit var btnEditCurrentDeck: Button
     private lateinit var tvStudyDeckTitle: TextView
     private lateinit var tvCardProgress: TextView
     private lateinit var cvFlashcard: MaterialCardView
@@ -42,6 +42,8 @@ class StudyCardActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_study_card)
 
+        supportActionBar?.setDisplayHomeAsUpEnabled(true)
+
         val deckUriString = intent.getStringExtra(EXTRA_DECK_URI)
         val deckDirUriString = intent.getStringExtra(EXTRA_DECK_DIR_URI)
         if (deckUriString == null || deckDirUriString == null) {
@@ -61,8 +63,6 @@ class StudyCardActivity : AppCompatActivity() {
         deckListDir = ddir
 
         // Initialize Study Mode Views
-        btnBackToDecks = findViewById(R.id.btn_back_to_decks)
-        btnEditCurrentDeck = findViewById(R.id.btn_edit_current_deck)
         tvStudyDeckTitle = findViewById(R.id.tv_study_deck_title)
         tvCardProgress = findViewById(R.id.tv_card_progress)
         cvFlashcard = findViewById(R.id.cv_flashcard)
@@ -80,17 +80,6 @@ class StudyCardActivity : AppCompatActivity() {
         btnRatingGood.setOnClickListener { rateCard(4) }
         btnRatingEasy.setOnClickListener { rateCard(5) }
 
-        btnBackToDecks.setOnClickListener {
-            finish()
-        }
-
-        btnEditCurrentDeck.setOnClickListener {
-            val intent = Intent(this, EditCardActivity::class.java).apply {
-                putExtra(EditCardActivity.EXTRA_DECK_URI, deckFile.uri.toString())
-            }
-            startActivity(intent)
-        }
-
         cvFlashcard.setOnClickListener {
             if (dueCardIndices.isNotEmpty() && currentSessionIndex in dueCardIndices.indices) {
                 isShowingAnswer = !isShowingAnswer
@@ -103,6 +92,29 @@ class StudyCardActivity : AppCompatActivity() {
 
         loadDeckData()
         updateStudyUI()
+    }
+
+    override fun onCreateOptionsMenu(menu: Menu): Boolean {
+        menuInflater.inflate(R.menu.menu_study_card, menu)
+        return true
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        return when (item.itemId) {
+            android.R.id.home -> {
+                finish()
+                true
+            }
+            R.id.action_edit_deck -> {
+                val intent = Intent(this, EditCardActivity::class.java).apply {
+                    putExtra(EditCardActivity.EXTRA_DECK_URI, deckFile.uri.toString())
+                    putExtra(EditCardActivity.EXTRA_DECK_DIR_URI, deckListDir.uri.toString())
+                }
+                startActivity(intent)
+                true
+            }
+            else -> super.onOptionsItemSelected(item)
+        }
     }
 
     override fun onResume() {

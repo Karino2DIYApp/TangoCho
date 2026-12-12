@@ -5,12 +5,14 @@
 ### Architecture & Activity Refactoring
 - **`DeckListActivity` (`DeckListActivity.kt`)**: Refactored and renamed from `MainActivity` to act exclusively as the **Deck List** screen. Handles folder selection via Storage Access Framework, persisting folder URI, deck creation, deck deletion, launching `StudyCardActivity`, and displaying due card counts alongside total cards in `(dueCards/totalCards)` format (e.g. `(3/15)`).
 - **`StudyCardActivity` (`StudyCardActivity.kt`)**: Dedicated activity handling **Study Mode** for a specific deck. Features interactive flashcard study session incorporating SM-2 spaced repetition, card flip functionality (front/back), navigation controls, SM-2 quality rating buttons (Again, Hard, Good, Easy), and **due-date-based card filtering** (`dueCardIndices` filtering cards where `prog.dueDate <= currentTime`, with appropriate empty state messaging when no cards are due). Automatically reloads deck data and updates due cards in `onResume()` when returning from editing.
+  - **ActionBar Menu & Navigation**: Configured standard Up/Back button navigation (`android.R.id.home`) enabled via `supportActionBar?.setDisplayHomeAsUpEnabled(true)` to return to `DeckListActivity`. Inflates `menu_study_card.xml` providing an ActionBar menu with an "Edit Deck" menu item (`R.id.action_edit_deck`) featuring the edit vector icon (`@drawable/ic_edit`, configured with `app:showAsAction="ifRoom"`) to launch `EditCardActivity`.
   - **Card Shuffling**: Randomizes the order of due cards upon loading deck data (`dueCardIndices.shuffle()`) so flashcards are presented in a random order during study sessions. Re-queued "Again" cards are also shuffled (`againCardIndices.shuffled()`) before starting each subsequent review cycle.
   - **Again Card Re-Queue Session Flow**: Implemented dynamic re-queueing for cards rated "Again" (`quality < 3`). Cards rated "Again" are tracked in `againCardIndices` during the study session and, once the initial due card review list (`dueCardIndices`) is exhausted, are automatically re-queued into `dueCardIndices` for subsequent review within the same session until all missed cards are addressed.
 - **`EditCardActivity` (`EditCardActivity.kt`)**: Extracted from `StudyCardActivity` into a dedicated activity handling **Card Editor Mode**. Provides comprehensive card management allowing users to view, add, edit, and delete cards within the deck, persisting changes immediately to the deck file and updating associated progress entries.
-- **Layouts**: Organized into clean layout files:
+  - **ActionBar Navigation**: Implemented standard Up/Back button navigation (`android.R.id.home`) enabled via `supportActionBar?.setDisplayHomeAsUpEnabled(true)` to finish the activity and return to `StudyCardActivity`.
+- **Layouts & Menus**: Organized into clean layout and menu files:
   - `activity_deck_list.xml` for deck listing/folder selection.
-  - `activity_study_card.xml` for study sessions.
+  - `activity_study_card.xml` and `menu_study_card.xml` for study sessions and ActionBar action item with edit icon (`@drawable/ic_edit`).
   - `activity_edit_card.xml`, `item_card_editor.xml`, and `dialog_edit_card.xml` for card editing and management.
 
 ### Adaptive App Icon (Ring-Bound Flashcard Notebook)

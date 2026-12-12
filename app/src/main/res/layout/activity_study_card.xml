@@ -23,33 +23,16 @@
             android:orientation="horizontal"
             android:paddingBottom="8dp">
 
-            <Button
-                android:id="@+id/btn_back_to_decks"
-                style="?android:attr/buttonBarButtonStyle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Back"
-                android:textSize="14sp" />
-
             <TextView
                 android:id="@+id/tv_study_deck_title"
-                android:layout_width="0dp"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:ellipsize="end"
                 android:gravity="center"
                 android:singleLine="true"
+                android:ellipsize="end"
                 android:text="Deck Name"
                 android:textSize="18sp"
                 android:textStyle="bold" />
-
-            <Button
-                android:id="@+id/btn_edit_current_deck"
-                style="?android:attr/buttonBarButtonStyle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Edit Deck"
-                android:textSize="14sp" />
 
         </LinearLayout>
 
