@@ -6,6 +6,8 @@ import android.net.Uri
 import android.os.Bundle
 import android.text.InputType
 import android.view.LayoutInflater
+import android.view.Menu
+import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import android.widget.BaseAdapter
@@ -93,6 +95,22 @@ class DeckListActivity : AppCompatActivity() {
         super.onResume()
         currentFolderFile?.let {
             refreshDeckList()
+        }
+    }
+
+    override fun onCreateOptionsMenu(menu: Menu): Boolean {
+        menuInflater.inflate(R.menu.menu_deck_list, menu)
+        return true
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        return when (item.itemId) {
+            R.id.action_reload -> {
+                Toast.makeText(this, "Reload", Toast.LENGTH_SHORT).show()
+                refreshDeckList()
+                true
+            }
+            else -> super.onOptionsItemSelected(item)
         }
     }
 
