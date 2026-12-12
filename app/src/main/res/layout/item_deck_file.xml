@@ -37,14 +37,14 @@
         style="?android:attr/buttonBarButtonStyle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Edit" />
+        android:text="@string/action_edit" />
 
     <Button
         android:id="@+id/btn_delete_deck"
         style="?android:attr/buttonBarButtonStyle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Delete"
+        android:text="@string/action_delete"
         android:textColor="#D32F2F" />
 
 </LinearLayout>

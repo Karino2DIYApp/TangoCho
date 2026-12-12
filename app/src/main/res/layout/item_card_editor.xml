@@ -30,7 +30,7 @@
                     android:id="@+id/tv_card_front_label"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Front:"
+                    android:text="@string/label_front"
                     android:textSize="12sp"
                     android:textColor="?attr/colorPrimary"
                     android:textStyle="bold" />
@@ -48,7 +48,7 @@
                     android:id="@+id/tv_card_back_label"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Back:"
+                    android:text="@string/label_back"
                     android:textSize="12sp"
                     android:textColor="?attr/colorPrimary"
                     android:textStyle="bold" />
@@ -73,14 +73,14 @@
                     style="?android:attr/buttonBarButtonStyle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Edit" />
+                    android:text="@string/action_edit" />
 
                 <Button
                     android:id="@+id/btn_delete_card"
                     style="?android:attr/buttonBarButtonStyle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Delete"
+                    android:text="@string/action_delete"
                     android:textColor="#D32F2F" />
 
             </LinearLayout>

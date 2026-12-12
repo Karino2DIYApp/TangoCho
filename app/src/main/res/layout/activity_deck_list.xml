@@ -28,7 +28,7 @@
             android:id="@+id/tv_folder_label"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Current Folder:"
+            android:text="@string/label_current_folder"
             android:textSize="14sp"
             android:textStyle="bold" />
 
@@ -40,7 +40,7 @@
             android:paddingTop="4dp"
             android:paddingBottom="8dp"
             android:singleLine="true"
-            android:text="No folder selected"
+            android:text="@string/msg_no_folder_selected"
             android:textSize="14sp" />
 
         <LinearLayout
@@ -54,7 +54,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="8dp"
                 android:layout_weight="1"
-                android:text="Select Folder" />
+                android:text="@string/action_select_folder" />
 
             <Button
                 android:id="@+id/btn_create_deck"
@@ -62,7 +62,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:enabled="false"
-                android:text="Create Deck" />
+                android:text="@string/action_create_deck" />
 
         </LinearLayout>
     </LinearLayout>
@@ -71,7 +71,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:paddingBottom="8dp"
-        android:text="Deck Files (.txt)"
+        android:text="@string/label_deck_files"
         android:textSize="18sp"
         android:textStyle="bold" />
 
@@ -91,7 +91,7 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:gravity="center"
-            android:text="No deck files found in selected folder.\nClick 'Create Deck' or select a different folder."
+            android:text="@string/msg_no_decks_found"
             android:textSize="16sp"
             android:visibility="gone" />
 

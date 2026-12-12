@@ -1,0 +1,27 @@
+<resources>
+    <string name="app_name">単語帳</string>
+    <string name="action_edit_deck">単語帳を編集</string>
+    <string name="action_reload">再読み込み</string>
+    <string name="rating_again">もう一度</string>
+    <string name="rating_hard">難しい</string>
+    <string name="rating_good">良い</string>
+    <string name="rating_easy">簡単</string>
+    <string name="action_edit">編集</string>
+    <string name="action_delete">削除</string>
+    <string name="action_select_folder">フォルダを選択</string>
+    <string name="action_create_deck">単語帳を作成</string>
+    <string name="action_add_card">+ カードを追加</string>
+    <string name="label_current_folder">現在のフォルダ:</string>
+    <string name="label_deck_files">単語帳ファイル (.txt)</string>
+    <string name="label_front">表面:</string>
+    <string name="label_back">裏面:</string>
+    <string name="label_front_question">表面 (質問):</string>
+    <string name="label_back_answer">裏面 (答え):</string>
+    <string name="label_question">質問</string>
+    <string name="label_answer">答え</string>
+    <string name="hint_tap_to_flip">タップして裏返す</string>
+    <string name="msg_no_folder_selected">フォルダが選択されていません</string>
+    <string name="msg_no_decks_found">選択されたフォルダに単語帳ファイルが見つかりません。\n「単語帳を作成」をクリックするか、別のフォルダを選択してください。</string>
+    <string name="msg_deck_empty">この単語帳は空です。\n学習するカードが見つかりません。</string>
+    <string name="msg_editor_empty">この単語帳にはカードがありません。\n「+ カードを追加」をクリックしてカードを追加してください。</string>
+</resources>

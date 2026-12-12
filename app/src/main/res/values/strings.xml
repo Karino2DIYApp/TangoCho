@@ -2,4 +2,26 @@
     <string name="app_name">TangoCho</string>
     <string name="action_edit_deck">Edit Deck</string>
     <string name="action_reload">Reload</string>
+    <string name="rating_again">Again</string>
+    <string name="rating_hard">Hard</string>
+    <string name="rating_good">Good</string>
+    <string name="rating_easy">Easy</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_select_folder">Select Folder</string>
+    <string name="action_create_deck">Create Deck</string>
+    <string name="action_add_card">+ Add Card</string>
+    <string name="label_current_folder">Current Folder:</string>
+    <string name="label_deck_files">Deck Files (.txt)</string>
+    <string name="label_front">Front:</string>
+    <string name="label_back">Back:</string>
+    <string name="label_front_question">Front (Question):</string>
+    <string name="label_back_answer">Back (Answer):</string>
+    <string name="label_question">QUESTION</string>
+    <string name="label_answer">ANSWER</string>
+    <string name="hint_tap_to_flip">Tap card to flip</string>
+    <string name="msg_no_folder_selected">No folder selected</string>
+    <string name="msg_no_decks_found">No deck files found in selected folder.\nClick \'Create Deck\' or select a different folder.</string>
+    <string name="msg_deck_empty">This deck is empty.\nNo cards found to study.</string>
+    <string name="msg_editor_empty">This deck has no cards.\nClick \'+ Add Card\' to add a card.</string>
 </resources>

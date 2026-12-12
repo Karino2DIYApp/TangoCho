@@ -24,7 +24,7 @@
             android:ellipsize="end"
             android:gravity="center"
             android:singleLine="true"
-            android:text="Edit Deck"
+            android:text="@string/action_edit_deck"
             android:textSize="18sp"
             android:textStyle="bold" />
 
@@ -32,7 +32,7 @@
             android:id="@+id/btn_editor_add_card"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="+ Add Card"
+            android:text="@string/action_add_card"
             android:textSize="14sp" />
 
     </LinearLayout>
@@ -53,7 +53,7 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:gravity="center"
-            android:text="This deck has no cards.\nClick '+ Add Card' to add a card."
+            android:text="@string/msg_editor_empty"
             android:textSize="16sp"
             android:visibility="gone" />
 

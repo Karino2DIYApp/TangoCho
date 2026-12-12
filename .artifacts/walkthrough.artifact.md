@@ -1,4 +1,4 @@
-# Walkthrough - Architecture Refactoring, SM-2 Spaced Repetition & App Icon
+# Walkthrough - Architecture Refactoring, SM-2 Spaced Repetition, App Icon & Japanese Localization
 
 ## Changes Made
 
@@ -15,6 +15,10 @@
   - `activity_deck_list.xml` for deck listing/folder selection.
   - `activity_study_card.xml` and `menu_study_card.xml` for study sessions and ActionBar action item with edit icon (`@drawable/ic_edit`).
   - `activity_edit_card.xml`, `item_card_editor.xml`, and `dialog_edit_card.xml` for card editing and management.
+
+### Japanese Localization (`res/values-ja/strings.xml`)
+- **`res/values-ja/strings.xml`**: Added complete Japanese string resources localized for all UI elements, actions, menu options, dialogs, rating buttons (`もう一度`, `難しい`, `良い`, `簡単`), and empty/error states.
+- **App Name (`app_name`)**: Set the localized app name to **「単語帳」** for Japanese locale users, ensuring native user experience.
 
 ### Adaptive App Icon (Ring-Bound Flashcard Notebook)
 - **Background Layer (`ic_launcher_background.xml`)**: Designed a modern vector background featuring a linear gradient transitioning from Deep Indigo (`#0F172A`) to Vibrant Blue (`#3B82F6`), layered with a radial light glow center and subtle geometric grid lines creating a notebook grid pattern.
@@ -51,8 +55,10 @@
 - Executed unit tests (`Sm2AlgorithmTest` and `ProgressManagerTest`) to verify correctness of the SM-2 calculations and `_progress.txt` persistence handling.
 - Built and tested the app using gradle (`:app:assembleDebug` and `:app:testDebugUnitTest`) to ensure clean compilation and successful test execution across `DeckListActivity`, `StudyCardActivity`, and `EditCardActivity`.
 - Verified vector drawables (`ic_launcher_background.xml` & `ic_launcher_foreground.xml`) compile without XML errors and correctly define adaptive icon background/foreground layers.
+- Verified Japanese localization string resources (`res/values-ja/strings.xml`) and app name **「単語帳」** configuration.
 
 ## Validation Results
 - All unit tests pass successfully.
 - Gradle build succeeds without issues.
 - Adaptive launcher icons validate with proper viewport sizing (108dp x 108dp), gradient elements, vector paths, and layer separation.
+- Japanese localization strings compile successfully and correctly support locale-based UI rendering.
