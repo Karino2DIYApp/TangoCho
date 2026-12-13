@@ -13,6 +13,9 @@
   - **ActionBar Navigation**: Implemented standard Up/Back button navigation (`android.R.id.home`) enabled via `supportActionBar?.setDisplayHomeAsUpEnabled(true)` to finish the activity and return to `StudyCardActivity`.
 - **Layouts & Menus**: Organized into clean layout and menu files:
   - `activity_deck_list.xml` for deck listing/folder selection.
+  - **`item_deck_file.xml` Refactoring (Two-Row Vertical Layout)**: Refactored the deck list item layout from a single horizontal row into a clean two-row vertical `LinearLayout`:
+    - **Top Row**: Full-width deck name (`tv_deck_name`) with bold text, single-line display, and ellipsis truncation (`ellipsize="end"`), preventing deck names from being squeezed out or truncated by stats text and action buttons on narrow mobile screens.
+    - **Bottom Row**: Horizontal layout containing deck due/total statistics (`tv_deck_stats`), a spacer view (`layout_weight="1"`), and Edit (`btn_edit_deck`) and Delete (`btn_delete_deck`) action buttons.
   - `activity_study_card.xml` and `menu_study_card.xml` for study sessions and ActionBar action item with edit icon (`@drawable/ic_edit`).
   - `activity_edit_card.xml`, `item_card_editor.xml`, and `dialog_edit_card.xml` for card editing and management.
 
