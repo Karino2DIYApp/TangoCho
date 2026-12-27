@@ -1,4 +1,4 @@
-# Walkthrough - Architecture Refactoring, SM-2 Spaced Repetition, App Icon & Japanese Localization
+# Walkthrough - Architecture Refactoring, SM-2 Spaced Repetition, App Icon, Japanese Localization & Debug Build Configuration
 
 ## Changes Made
 
@@ -43,6 +43,11 @@
 - **`ProgressManager` (`ProgressManager.kt`)**: Implemented management for `_progress.txt` persistence files alongside deck files (e.g., `deck.txt` -> `deck_progress.txt`). Handles loading, saving, serialization, parsing, and padding/trimming progress lists to match the current card count.
   - **SAF `parentFile` Nullability Fix**: Fixed `ProgressManager.loadProgress` by accepting `parentDir: DocumentFile` explicitly rather than relying on `deckFile.parentFile`, which can be null in certain Storage Access Framework (SAF) URI provider implementations.
 
+### Build Configuration & Debug Variant (`app/build.gradle.kts`)
+- **Debug Build Type**: Configured the `debug` build variant in `app/build.gradle.kts` with:
+  - `applicationIdSuffix = ".debug"`: Appends `.debug` to the application ID for debug builds, allowing side-by-side installation with release/production builds.
+  - `resValue("string", "app_name", "単語帳 (Debug)")`: Customizes the app name for debug builds to **「単語帳 (Debug)」** for easy visual identification on device home screens and task switchers.
+
 ### Documentation (`README.md`)
 - **`README.md` (`README.md`)**: Created to document the field structure and definitions used in `_progress.txt` files for tracking flashcard learning progress:
   - `reps`: 学習回数（レペティション / ラーニングフェーズのステップ段階）
@@ -59,9 +64,11 @@
 - Built and tested the app using gradle (`:app:assembleDebug` and `:app:testDebugUnitTest`) to ensure clean compilation and successful test execution across `DeckListActivity`, `StudyCardActivity`, and `EditCardActivity`.
 - Verified vector drawables (`ic_launcher_background.xml` & `ic_launcher_foreground.xml`) compile without XML errors and correctly define adaptive icon background/foreground layers.
 - Verified Japanese localization string resources (`res/values-ja/strings.xml`) and app name **「単語帳」** configuration.
+- Verified debug build variant configuration (`applicationIdSuffix = ".debug"` and `resValue("string", "app_name", "単語帳 (Debug)")`).
 
 ## Validation Results
 - All unit tests pass successfully.
 - Gradle build succeeds without issues.
 - Adaptive launcher icons validate with proper viewport sizing (108dp x 108dp), gradient elements, vector paths, and layer separation.
 - Japanese localization strings compile successfully and correctly support locale-based UI rendering.
+- Debug build variant configuration successfully applies package suffix `.debug` and app name **「単語帳 (Debug)」**.
