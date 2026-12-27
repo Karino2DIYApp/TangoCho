@@ -45,6 +45,12 @@ class CardParserTest {
     }
 
     @Test
+    fun parseLine_commentLine_returnsNull() {
+        assertNull(CardParser.parseLine("# comment"))
+        assertNull(CardParser.parseLine("   # indented comment"))
+    }
+
+    @Test
     fun parseLine_multipleTabs_takesFirstTwoParts() {
         val line = "front\tback\textra"
         val card = CardParser.parseLine(line)
@@ -52,13 +58,16 @@ class CardParserTest {
     }
 
     @Test
-    fun parseCards_stringContent_parsesValidCardsAndSkipsEmptyLines() {
+    fun parseCards_stringContent_parsesValidCardsAndSkipsEmptyLinesAndComments() {
         val content = """
+            # This is a comment
             hello	こんにちは
             
+            # Another comment
             world	世界
             
             single_word
+            # Final comment
         """.trimIndent()
 
         val cards = CardParser.parseCards(content)
@@ -70,7 +79,7 @@ class CardParserTest {
 
     @Test
     fun parseCards_inputStream_parsesValidCards() {
-        val content = "dog\t犬\r\ncat\t猫\r\n"
+        val content = "dog\t犬\r\n# comment\r\ncat\t猫\r\n"
         val stream = ByteArrayInputStream(content.toByteArray(Charsets.UTF_8))
         val cards = CardParser.parseCards(stream)
 

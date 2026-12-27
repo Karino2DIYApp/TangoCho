@@ -6,7 +6,7 @@ object CardParser {
 
     fun parseLine(line: String): Flashcard? {
         val trimmedLine = line.trim()
-        if (trimmedLine.isEmpty()) {
+        if (trimmedLine.isEmpty() || trimmedLine.startsWith("#")) {
             return null
         }
         val parts = line.split("\t")
