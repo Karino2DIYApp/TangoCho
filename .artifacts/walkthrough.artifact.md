@@ -63,7 +63,7 @@
 
 ## What Was Tested
 - Executed unit tests (`CardParserTest`, `Sm2AlgorithmTest`, and `ProgressManagerTest`) to verify correctness of card parsing with comment line support (`#`), SM-2 calculations, and `_progress.txt` persistence handling.
-- Built and tested the app using gradle (`:app:assembleDebug` and `:app:testDebugUnitTest`) to ensure clean compilation and successful test execution across `DeckListActivity`, `StudyCardActivity`, and `EditCardActivity`.
+- Built and tested the app using gradle (`:app:assembleDebug` and `:app:testDebugUnitTest`) to ensure clean compilation and successful test execution across `DeckListActivity`, `StudyCardActivity` (including deferred progress saving via `isProgressDirty`, `onStop`, and immediate session completion persistence), and `EditCardActivity`.
 - Verified vector drawables (`ic_launcher_background.xml` & `ic_launcher_foreground.xml`) compile without XML errors and correctly define adaptive icon background/foreground layers.
 - Verified Japanese localization string resources (`res/values-ja/strings.xml`) and app name **「単語帳」** configuration.
 - Verified debug build variant configuration (`applicationIdSuffix = ".debug"` and `resValue("string", "app_name", "単語帳 (Debug)")`).
@@ -71,7 +71,7 @@
 ## Validation Results
 - All unit tests pass successfully, including `CardParserTest`, `Sm2AlgorithmTest`, and `ProgressManagerTest`.
 - Deck `.txt` file comment line support (`#`) and empty line filtering verified and tested successfully.
-- Gradle build succeeds without issues.
+- Gradle build succeeds without issues, and study progress is efficiently batched and persisted via `isProgressDirty` flag, `onStop()` hook, and session completion handler in `StudyCardActivity`.
 - Adaptive launcher icons validate with proper viewport sizing (108dp x 108dp), gradient elements, vector paths, and layer separation.
 - Japanese localization strings compile successfully and correctly support locale-based UI rendering.
 - Debug build variant configuration successfully applies package suffix `.debug` and app name **「単語帳 (Debug)」**.

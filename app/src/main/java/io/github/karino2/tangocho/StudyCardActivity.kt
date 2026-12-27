@@ -37,6 +37,7 @@ class StudyCardActivity : AppCompatActivity() {
     private val againCardIndices = mutableSetOf<Int>()
     private var currentSessionIndex: Int = 0
     private var isShowingAnswer: Boolean = false
+    private var isProgressDirty: Boolean = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -124,6 +125,18 @@ class StudyCardActivity : AppCompatActivity() {
         updateStudyUI()
     }
 
+    override fun onStop() {
+        super.onStop()
+        saveProgressIfNeeded()
+    }
+
+    private fun saveProgressIfNeeded() {
+        if (isProgressDirty) {
+            ProgressManager.saveProgress(contentResolver, deckListDir, deckFile, currentDeckProgress)
+            isProgressDirty = false
+        }
+    }
+
     private fun loadDeckData() {
         val cards = try {
             contentResolver.openInputStream(deckFile.uri)?.use { inputStream ->
@@ -174,7 +187,7 @@ class StudyCardActivity : AppCompatActivity() {
         val newProg = Sm2Algorithm.calculate(currentProg, quality)
         currentDeckProgress[cardIndex] = newProg
 
-        ProgressManager.saveProgress(contentResolver, deckListDir, deckFile, currentDeckProgress)
+        isProgressDirty = true
 
         isShowingAnswer = false
         currentSessionIndex++
@@ -188,6 +201,7 @@ class StudyCardActivity : AppCompatActivity() {
                 Toast.makeText(this, "Deck study completed!", Toast.LENGTH_SHORT).show()
                 dueCardIndices.clear()
                 currentSessionIndex = 0
+                saveProgressIfNeeded()
             }
         }
         updateStudyUI()
