@@ -61,7 +61,7 @@ class Sm2AlgorithmTest {
         assertEquals(0, result.reps)
         assertEquals(30 * 60 * 1000L, result.interval)
         assertTrue(result.easeFactor < 2.5) // EF drops on Again
-        assertEquals(now + 30 * 60 * 1000L, result.dueDate)
+        assertEquals(now, result.dueDate)
     }
 
     @Test

@@ -25,7 +25,11 @@ object Sm2Algorithm {
             }
         }
 
-        val dueDate = currentTimeMillis + newInterval
+        val dueDate = if (q < 3) {
+            currentTimeMillis
+        } else {
+            currentTimeMillis + newInterval
+        }
         return CardProgress(newReps, newInterval, newEf, dueDate)
     }
 }
