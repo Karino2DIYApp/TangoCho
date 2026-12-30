@@ -27,6 +27,7 @@ class EditCardActivity : AppCompatActivity() {
 
     private var deckFile: DocumentFile? = null
     private var deckListDir: DocumentFile? = null
+    private val editingDeckLines = mutableListOf<DeckLine>()
     private val editingCards = mutableListOf<Flashcard>()
     private val editingProgress = mutableListOf<CardProgress>()
     private lateinit var cardAdapter: CardAdapter
@@ -94,9 +95,9 @@ class EditCardActivity : AppCompatActivity() {
 
     private fun loadDeckCards() {
         val file = deckFile ?: return
-        val cards = try {
+        val deckLines = try {
             contentResolver.openInputStream(file.uri)?.use { inputStream ->
-                CardParser.parseCards(inputStream)
+                CardParser.parseDeckLines(inputStream)
             } ?: emptyList()
         } catch (e: Exception) {
             e.printStackTrace()
@@ -104,9 +105,11 @@ class EditCardActivity : AppCompatActivity() {
             emptyList()
         }
 
-        editingCards.clear()
-        editingCards.addAll(cards)
+        editingDeckLines.clear()
+        editingDeckLines.addAll(deckLines)
+        syncEditingCardsFromLines()
 
+        val cards = editingCards
         val dir = deckListDir
         val progress = if (dir != null) {
             ProgressManager.loadProgress(contentResolver, dir, file, cards.size)
@@ -118,6 +121,26 @@ class EditCardActivity : AppCompatActivity() {
 
         cardAdapter.notifyDataSetChanged()
         updateEditorEmptyState()
+    }
+
+    private fun syncEditingCardsFromLines() {
+        editingCards.clear()
+        for (line in editingDeckLines) {
+            if (line is DeckLine.Card) {
+                editingCards.add(line.card)
+            }
+        }
+    }
+
+    private fun findDeckLineIndexForCardIndex(cardIndex: Int): Int {
+        var cardCount = 0
+        for (i in editingDeckLines.indices) {
+            if (editingDeckLines[i] is DeckLine.Card) {
+                if (cardCount == cardIndex) return i
+                cardCount++
+            }
+        }
+        return -1
     }
 
     private fun updateEditorEmptyState() {
@@ -135,7 +158,7 @@ class EditCardActivity : AppCompatActivity() {
         val dir = deckListDir
         val success = try {
             contentResolver.openOutputStream(file.uri, "wt")?.use { outputStream ->
-                CardSerializer.serializeToOutputStream(editingCards, outputStream)
+                CardSerializer.serializeDeckLinesToOutputStream(editingDeckLines, outputStream)
             }
             true
         } catch (e: Exception) {
@@ -161,8 +184,9 @@ class EditCardActivity : AppCompatActivity() {
                 val front = etFront.text.toString().trim()
                 val back = etBack.text.toString().trim()
                 if (front.isNotEmpty() || back.isNotEmpty()) {
-                    editingCards.add(Flashcard(front, back))
+                    editingDeckLines.add(DeckLine.Card(Flashcard(front, back)))
                     editingProgress.add(CardProgress.DEFAULT)
+                    syncEditingCardsFromLines()
                     cardAdapter.notifyDataSetChanged()
                     updateEditorEmptyState()
                     saveEditingDeckToFile()
@@ -189,10 +213,14 @@ class EditCardActivity : AppCompatActivity() {
                 val front = etFront.text.toString().trim()
                 val back = etBack.text.toString().trim()
                 if (front.isNotEmpty() || back.isNotEmpty()) {
-                    editingCards[position] = Flashcard(front, back)
-                    cardAdapter.notifyDataSetChanged()
-                    updateEditorEmptyState()
-                    saveEditingDeckToFile()
+                    val lineIndex = findDeckLineIndexForCardIndex(position)
+                    if (lineIndex != -1) {
+                        editingDeckLines[lineIndex] = DeckLine.Card(Flashcard(front, back))
+                        syncEditingCardsFromLines()
+                        cardAdapter.notifyDataSetChanged()
+                        updateEditorEmptyState()
+                        saveEditingDeckToFile()
+                    }
                 } else {
                     Toast.makeText(this, "Card cannot be completely empty", Toast.LENGTH_SHORT).show()
                 }
@@ -207,13 +235,17 @@ class EditCardActivity : AppCompatActivity() {
             .setTitle("Delete Card")
             .setMessage("Are you sure you want to delete '$cardText'?")
             .setPositiveButton("Delete") { _, _ ->
-                editingCards.removeAt(position)
-                if (position in editingProgress.indices) {
-                    editingProgress.removeAt(position)
+                val lineIndex = findDeckLineIndexForCardIndex(position)
+                if (lineIndex != -1) {
+                    editingDeckLines.removeAt(lineIndex)
+                    if (position in editingProgress.indices) {
+                        editingProgress.removeAt(position)
+                    }
+                    syncEditingCardsFromLines()
+                    cardAdapter.notifyDataSetChanged()
+                    updateEditorEmptyState()
+                    saveEditingDeckToFile()
                 }
-                cardAdapter.notifyDataSetChanged()
-                updateEditorEmptyState()
-                saveEditingDeckToFile()
             }
             .setNegativeButton("Cancel", null)
             .show()

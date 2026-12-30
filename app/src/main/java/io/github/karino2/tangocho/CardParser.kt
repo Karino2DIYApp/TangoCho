@@ -5,26 +5,60 @@ import java.io.InputStream
 object CardParser {
 
     fun parseLine(line: String): Flashcard? {
-        val trimmedLine = line.trim()
-        if (trimmedLine.isEmpty() || trimmedLine.startsWith("#")) {
-            return null
+        return when (val deckLine = parseDeckLine(line)) {
+            is DeckLine.Card -> {
+                val card = deckLine.card
+                if (card.front.isEmpty() && card.back.isEmpty()) null else card
+            }
+            else -> null
         }
-        val parts = line.split("\t")
-        val front = parts[0].trim()
-        val back = parts.getOrNull(1)?.trim() ?: ""
-        if (front.isEmpty() && back.isEmpty()) {
-            return null
+    }
+
+    fun parseDeckLine(line: String): DeckLine {
+        val trimmed = line.trim()
+        return when {
+            trimmed.isEmpty() -> DeckLine.Blank
+            trimmed.startsWith("#") -> DeckLine.Comment(line)
+            else -> {
+                val parts = line.split("\t")
+                val front = parts[0].trim()
+                val back = parts.getOrNull(1)?.trim() ?: ""
+                DeckLine.Card(Flashcard(front, back))
+            }
         }
-        return Flashcard(front, back)
+    }
+
+    fun parseDeckLines(inputStream: InputStream): List<DeckLine> {
+        return inputStream.bufferedReader().useLines { lines ->
+            lines.map { parseDeckLine(it) }.toList()
+        }
+    }
+
+    fun parseDeckLines(content: String): List<DeckLine> {
+        return content.lineSequence().map { parseDeckLine(it) }.toList()
     }
 
     fun parseCards(inputStream: InputStream): List<Flashcard> {
-        return inputStream.bufferedReader().useLines { lines ->
-            lines.mapNotNull { parseLine(it) }.toList()
+        return parseDeckLines(inputStream).mapNotNull { line ->
+            when (line) {
+                is DeckLine.Card -> {
+                    val card = line.card
+                    if (card.front.isEmpty() && card.back.isEmpty()) null else card
+                }
+                else -> null
+            }
         }
     }
 
     fun parseCards(content: String): List<Flashcard> {
-        return content.lineSequence().mapNotNull { parseLine(it) }.toList()
+        return parseDeckLines(content).mapNotNull { line ->
+            when (line) {
+                is DeckLine.Card -> {
+                    val card = line.card
+                    if (card.front.isEmpty() && card.back.isEmpty()) null else card
+                }
+                else -> null
+            }
+        }
     }
 }

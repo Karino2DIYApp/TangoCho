@@ -32,7 +32,10 @@
   - **3D Binder Ring Structure**: Dual-pass binder ring rendering with back half arc behind the cards and front metallic silver ring with specular highlights and drop shadow overlaying the top card for authentic ring-bound depth.
 
 ### Core Algorithms & Data Models
-- **`CardParser` (`CardParser.kt`)**: Implemented robust card parsing for deck `.txt` files with **comment line support (`#`)** and empty line filtering. Lines starting with `#` (with optional leading whitespace) and blank lines are automatically ignored during card parsing, allowing users to add comments and notes directly inside deck files.
+- **`DeckLine` Representation (`DeckLine.kt`)**: Introduced a sealed class hierarchy (`DeckLine.Card`, `DeckLine.Comment`, `DeckLine.Blank`) representing different line types within deck `.txt` files.
+- **`CardParser` (`CardParser.kt`) & `CardSerializer` (`CardSerializer.kt`)**: Implemented robust deck file parsing and serialization via `parseDeckLines` and `serializeDeckLines`.
+  - **Comment (`#`) & Blank Line Preservation**: Unlike traditional parsers that strip comments and formatting, `CardParser` parses deck files into structured `DeckLine` items, and `CardSerializer` serializes `DeckLine` sequences back to disk. When users add, edit, or delete cards in `EditCardActivity`, user-defined comments (`#`) and blank lines within the deck `.txt` file are fully preserved during round-trip persistence, preventing custom notes and file structure from being lost.
+  - **Fallback/Legacy Support**: Backward compatibility is maintained for parsing raw lists of cards (`parseCards`, `parseLine`), where blank lines and comments (`#` with optional leading whitespace) are automatically filtered out.
 - **`CardProgress` (`CardProgress.kt`)**: Added data model tracking repetitions (`reps`), interval in days (`interval`), easiness factor (`easeFactor`, default 2.5), and due date timestamp (`dueDate`). Includes serialization and line parsing logic.
 - **`Sm2Algorithm` (`Sm2Algorithm.kt`)**: Implemented the SuperMemo 2 (SM-2) spaced repetition scheduling algorithm with robust Learning Phase steps and interval type handling:
   - **Learning Phase Steps**:
@@ -59,19 +62,20 @@
 
 ### Automated Tests
 - **`CardParserTest` (`CardParserTest.kt`)**: Unit tests validating tab-delimited card parsing, comment line handling (`#`), empty line filtering, and multi-tab line handling.
+- **`CardSerializerTest` (`CardSerializerTest.kt`)**: Unit tests validating serialization of cards and `DeckLine` entities, stream serialization, and round-trip preservation of comments (`#`) and blank lines.
 - **`Sm2AlgorithmTest` (`Sm2AlgorithmTest.kt`)**: Comprehensive unit tests covering initial review ratings, subsequent review intervals, "Again" rating resets, and easiness factor minimum bounds (>= 1.3).
 - **`ProgressManagerTest` (`ProgressManagerTest.kt`)**: Unit tests validating progress filename generation (`_progress.txt`), serialization/parsing roundtrips, and handling of progress lines.
 
 ## What Was Tested
-- Executed unit tests (`CardParserTest`, `Sm2AlgorithmTest`, and `ProgressManagerTest`) to verify correctness of card parsing with comment line support (`#`), SM-2 calculations, and `_progress.txt` persistence handling.
-- Built and tested the app using gradle (`:app:assembleDebug` and `:app:testDebugUnitTest`) to ensure clean compilation and successful test execution across `DeckListActivity`, `StudyCardActivity` (including deferred progress saving via `isProgressDirty`, `onStop`, and immediate session completion persistence), and `EditCardActivity`.
+- Executed unit tests (`CardParserTest`, `CardSerializerTest`, `Sm2AlgorithmTest`, and `ProgressManagerTest`) to verify correctness of card parsing, `DeckLine` representation, comment (`#`) & blank line preservation during round-trips, SM-2 calculations, and `_progress.txt` persistence handling.
+- Built and tested the app using gradle (`:app:assembleDebug` and `:app:testDebugUnitTest`) to ensure clean compilation and successful test execution across `DeckListActivity`, `StudyCardActivity` (including deferred progress saving via `isProgressDirty`, `onStop`, and immediate session completion persistence), and `EditCardActivity` (preserving comments and blank lines during card editing).
 - Verified vector drawables (`ic_launcher_background.xml` & `ic_launcher_foreground.xml`) compile without XML errors and correctly define adaptive icon background/foreground layers.
 - Verified Japanese localization string resources (`res/values-ja/strings.xml`) and app name **「単語帳」** configuration.
 - Verified debug build variant configuration (`applicationIdSuffix = ".debug"` and `resValue("string", "app_name", "単語帳 (Debug)")`).
 
 ## Validation Results
-- All unit tests pass successfully, including `CardParserTest`, `Sm2AlgorithmTest`, and `ProgressManagerTest`.
-- Deck `.txt` file comment line support (`#`) and empty line filtering verified and tested successfully.
+- All unit tests pass successfully, including `CardParserTest`, `CardSerializerTest`, `Sm2AlgorithmTest`, and `ProgressManagerTest`.
+- Deck `.txt` file comment line support (`#`), blank line filtering/preservation via `DeckLine`, and `EditCardActivity` round-trip deck file updates verified and tested successfully.
 - Gradle build succeeds without issues, and study progress is efficiently batched and persisted via `isProgressDirty` flag, `onStop()` hook, and session completion handler in `StudyCardActivity`.
 - Adaptive launcher icons validate with proper viewport sizing (108dp x 108dp), gradient elements, vector paths, and layer separation.
 - Japanese localization strings compile successfully and correctly support locale-based UI rendering.
